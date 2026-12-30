@@ -5,7 +5,8 @@
   "description": "Sitio institucional de Parque del Descanso (generador estático, sin dependencias)",
   "scripts": {
     "build": "node build.js",
-    "start": "node serve.js"
+    "start": "node serve.js",
+    "panel": "node serve.js --local"
   },
   "engines": {
     "node": ">=18"

@@ -56,11 +56,19 @@ function precioDesde(precios) {
   return (precios.length > 1 || min.desde ? 'desde ' : '') + min.valor;
 }
 
+// Precio de una categoría: el más bajo de sus productos ("desde" si no son todos iguales)
+function precioGrupo(slugs) {
+  const precios = slugs.flatMap((s) => (D.productos[s] && D.productos[s].precios) || []).filter((p) => precioNumero(p.valor));
+  if (!precios.length) return '';
+  const min = precios.reduce((a, p) => (precioNumero(p.valor) < precioNumero(a.valor) ? p : a));
+  return (precios.some((p) => precioNumero(p.valor) !== precioNumero(min.valor)) || min.desde ? 'desde ' : '') + min.valor;
+}
+
 // Ficha genérica de cualquier producto/servicio por slug
 function ficha(slug) {
   if (slug === 'cremacion') { const c = D.cremacion; return { ...c, ruta: c.ruta, precio: precioDesde(c.precios) }; }
-  if (slug === 'parque-cinerario') { const p = D.parqueCinerario; return { ...p, slug, precio: 'desde $ 12.000' }; }
-  if (slug === 'salas-velatorias') { const s = D.salasVelatorias; return { ...s, slug, precio: '$ 28.000' }; }
+  if (slug === 'parque-cinerario') { const p = D.parqueCinerario; return { ...p, slug, precio: precioGrupo(p.grupos.flatMap((g) => g.productos)) }; }
+  if (slug === 'salas-velatorias') { const s = D.salasVelatorias; return { ...s, slug, precio: precioGrupo(s.productos) }; }
   const p = D.productos[slug];
   if (!p) throw new Error('Producto inexistente: ' + slug);
   return { ...p, slug, ruta: `/${p.padre}/${slug}/`, precio: precioDesde(p.precios) };
@@ -74,31 +82,40 @@ function cabecera() {
   // Servicios (cremación y salas velatorias) separados de los productos (parque cinerario)
   const mega = `
   <div class="mega" id="mega-productos" data-mega hidden>
-    <div class="mega__col mega__col--servicios">
-      <p class="mega__titulo mega__titulo--grupo">Servicios</p>
-      <a class="mega__destacado tono-${cr.tono}" href="${cr.ruta}">
-        <span class="mega__ico mega__ico--grande">${icono(cr.icono)}</span>
-        <span class="mega__destacado-nombre">Cremación</span>
-        <span class="mega__destacado-texto">${esc(cr.resumen)}</span>
-        <span class="mega__destacado-precio">Desde ${esc(D.cremacion.precios[0].valor)}</span>
-      </a>
-      <a class="mega__destacado tono-${sv.tono}" href="${sv.ruta}">
-        <span class="mega__ico mega__ico--grande">${icono(sv.icono)}</span>
-        <span class="mega__destacado-nombre">Salas velatorias</span>
-        <span class="mega__destacado-texto">${esc(sv.resumen)} ${sv.productos.map((s) => esc(ficha(s).nombreCorto)).join(' y ')}.</span>
+    <div class="mega__fila mega__fila--servicios">
+      <div class="mega__bloque">
+        <p class="mega__titulo mega__titulo--grupo">Servicios</p>
+        <div class="mega__servicios">
+          <a class="mega__destacado tono-${cr.tono}" href="${cr.ruta}">
+            <span class="mega__ico mega__ico--grande">${icono(cr.icono)}</span>
+            <span class="mega__destacado-nombre">Cremación</span>
+            <span class="mega__destacado-texto">${esc(cr.resumen)}</span>
+            <span class="mega__destacado-precio">Desde ${esc(D.cremacion.precios[0].valor)}</span>
+          </a>
+          <a class="mega__destacado tono-${sv.tono}" href="${sv.ruta}">
+            <span class="mega__ico mega__ico--grande">${icono(sv.icono)}</span>
+            <span class="mega__destacado-nombre">Salas velatorias</span>
+            <span class="mega__destacado-texto">${esc(sv.resumen)} ${sv.productos.map((s) => esc(ficha(s).nombreCorto)).join(' y ')}.</span>
+          </a>
+        </div>
+      </div>
+      <a class="mega__contratar" href="/como-contratar/#servicios">
+        <span><strong>¿Cómo contratar nuestros servicios?</strong><br>Te enseñamos cómo acceder a nuestros servicios</span>${icono('flecha')}
       </a>
     </div>
-    <div class="mega__col mega__col--productos">
-      <p class="mega__titulo mega__titulo--grupo">Productos</p>
-      <a class="mega__titulo mega__titulo--link" href="${pc.ruta}">Parque cinerario ${icono('flecha')}</a>
-      <div class="mega__grupos">
-        ${pc.grupos.map((g) => `<div><p class="mega__subtitulo">${esc(g.nombre)}</p><ul class="mega__lista">${g.productos.map(linkMega).join('')}</ul></div>`).join('')}
+    <div class="mega__fila mega__fila--productos">
+      <div class="mega__bloque">
+        <p class="mega__titulo mega__titulo--grupo">Productos</p>
+        <a class="mega__titulo mega__titulo--link" href="${pc.ruta}">Parque cinerario ${icono('flecha')}</a>
+        <div class="mega__grupos">
+          ${pc.grupos.map((g) => `<div class="mega__grupo mega__grupo--${g.id}"><p class="mega__subtitulo">${esc(g.nombre)}</p><ul class="mega__lista">${g.productos.map(linkMega).join('')}</ul></div>`).join('')}
+        </div>
       </div>
-      <div class="mega__pie">
-        <a class="mega__todo" href="/productos-y-servicios/">Ver todos los productos y servicios ${icono('flecha')}</a>
-        <a class="mega__contratar" href="/puntos-de-venta/">
-          <span><strong>¿Dónde se contrata?</strong><br>En nuestros puntos de venta</span>${icono('flechaDiag')}
+      <div class="mega__lateral">
+        <a class="mega__contratar mega__contratar--productos" href="/como-contratar/#productos">
+          <span><strong>¿Cómo contratar nuestros productos?</strong><br>Te enseñamos cómo acceder a nuestros productos</span>${icono('flecha')}
         </a>
+        <a class="mega__todo" href="/productos-y-servicios/">Ver todos los productos y servicios ${icono('flecha')}</a>
       </div>
     </div>
   </div>`;
@@ -107,7 +124,7 @@ function cabecera() {
   <div class="menu-movil" id="menu-movil" data-menu hidden>
     <nav aria-label="Menú">
       <details class="menu-movil__grupo">
-        <summary>Productos y servicios ${icono('chevron')}</summary>
+        <summary>Productos y Servicios ${icono('chevron')}</summary>
         <div class="menu-movil__sub">
           <p class="menu-movil__titulo">Servicios</p>
           <a href="/cremacion/">Cremación</a>
@@ -137,7 +154,7 @@ function cabecera() {
       <a class="cabecera__logo" href="/" aria-label="Parque del Descanso, ir al inicio"><img src="/img/logo.png" alt="Parque del Descanso, crematorio y parque cinerario" width="951" height="270"></a>
       <nav class="nav" aria-label="Principal">
         <ul class="nav__lista">
-          <li><button class="nav__link" type="button" aria-expanded="false" aria-controls="mega-productos" data-mega-boton>Productos y servicios ${icono('chevron')}</button></li>
+          <li><button class="nav__link" type="button" aria-expanded="false" aria-controls="mega-productos" data-mega-boton>Productos y Servicios ${icono('chevron')}</button></li>
           <li><a class="nav__link" href="/puntos-de-venta/">Puntos de venta</a></li>
           <li><a class="nav__link" href="/contacto/">Contacto</a></li>
           <li><a class="nav__link" href="/parque-virtual/">Parque virtual</a></li>
@@ -292,14 +309,15 @@ function cabezaPagina({ migas, eyebrow, titulo, lead, acciones = '', img, imgAlt
 </section>`;
 }
 
-function seccionCabeza({ eyebrow, titulo, texto, link, id }) {
+function seccionCabeza({ eyebrow, titulo, texto, link, id, centro = false, partir = false }) {
+  const enlace = link ? `<a class="link-flecha" href="${esc(link[1])}"${link[2] ? ' target="_blank" rel="noopener"' : ''}>${esc(link[0])} ${icono('flecha')}</a>` : '';
   return `
-<div class="seccion__cabeza" data-revelar>
+<div class="seccion__cabeza${centro ? ' seccion__cabeza--centro' : ''}" data-revelar>
   <div>
     ${eyebrow ? chip(eyebrow) : ''}
-    <h2 class="titulo-l"${id ? ` id="${id}"` : ''}>${t(titulo)}</h2>
+    <h2 class="titulo-l${partir ? ' titulo-partido' : ''}"${id ? ` id="${id}"` : ''}>${t(titulo)}</h2>
   </div>
-  ${texto || link ? `<div class="seccion__bajada">${texto ? `<p>${esc(texto)}</p>` : ''}${link ? `<a class="link-flecha" href="${link[1]}">${esc(link[0])} ${icono('flecha')}</a>` : ''}</div>` : ''}
+  ${texto || link ? `<div class="seccion__bajada">${texto ? `<p>${esc(texto)}</p>` : ''}${enlace}</div>` : ''}
 </div>`;
 }
 
@@ -352,7 +370,7 @@ function tarjetaOpcion(slug) {
 </article>`;
 }
 
-function cajaPrecio(precios, { titulo = 'Precio de referencia', waTexto, nombre }) {
+function cajaPrecio(precios, { titulo = 'Precio de referencia', waTexto, nombre, textoWa = 'Consultar por WhatsApp' }) {
   return `
 <aside class="precio" aria-label="Precio de referencia" data-revelar>
   <p class="precio__titulo">${esc(titulo)}</p>
@@ -360,16 +378,16 @@ function cajaPrecio(precios, { titulo = 'Precio de referencia', waTexto, nombre 
     ${precios.map((p) => `<li><span>${esc(p.etiqueta)}</span><strong>${p.desde ? '<small>desde</small> ' : ''}${esc(p.valor)}</strong></li>`).join('')}
   </ul>
   <div class="precio__acciones">
-    ${boton(`Consultar por WhatsApp`, wa(waTexto), { variante: 'wa', ico: 'whatsapp', externo: true })}
+    ${boton(textoWa, wa(waTexto), { variante: 'wa', ico: 'whatsapp', externo: true })}
     ${boton('Contratar en un punto de venta', '/puntos-de-venta/', { variante: 'borde', ico: 'pin' })}
   </div>
   <a class="precio__tel" href="${sitio.telefono.href}">${icono('telefono')}<span>Atención 24 h · <strong>${esc(sitio.telefono.texto)}</strong></span></a>
 </aside>`;
 }
 
-function bandaContacto({ titulo = 'Te ayudamos con *las dudas que tengas*', texto = 'Te atendemos las 24 horas, los 365 días del año, por teléfono o WhatsApp. Para contratar, acercate a cualquiera de nuestros puntos de venta.', waTexto, conChip = true } = {}) {
+function bandaContacto({ titulo = 'Te ayudamos con *las dudas que tengas*', texto = 'Te atendemos las 24 horas, los 365 días del año, por teléfono o WhatsApp. Para contratar, acercate a cualquiera de nuestros puntos de venta.', waTexto, conChip = true, angosta = false } = {}) {
   return `
-<section class="seccion seccion--banda">
+<section class="seccion seccion--banda${angosta ? ' seccion--banda-angosta' : ''}">
   <div class="contenedor">
     <div class="banda" data-revelar>
       <div class="banda__texto">
@@ -386,6 +404,8 @@ function bandaContacto({ titulo = 'Te ayudamos con *las dudas que tengas*', text
   </div>
 </section>`;
 }
+
+const logoGoogle = '<svg viewBox="0 0 48 48" width="40" height="40" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
 
 const parrafos = (arr) => arr.map((x) => (typeof x === 'string' ? `<p>${esc(x)}</p>` : `<ul class="lista-puntos">${x.lista.map((li) => `<li>${esc(li)}</li>`).join('')}</ul>`)).join('');
 
@@ -413,5 +433,5 @@ function formulario({ tipo, titulo, campos, boton: textoBoton = 'Enviar' }) {
 
 module.exports = {
   D, sitio, esc, t, plano, wa, mapsBusqueda, telHref, foto, chip, boton, icono, ficha, precioDesde,
-  layout, cabezaPagina, seccionCabeza, tarjetaCategoria, tarjetaProducto, tarjetaOpcion, cajaPrecio, bandaContacto, parrafos, formulario,
+  layout, cabezaPagina, seccionCabeza, tarjetaCategoria, tarjetaProducto, tarjetaOpcion, cajaPrecio, bandaContacto, parrafos, formulario, logoGoogle,
 };

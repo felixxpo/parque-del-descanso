@@ -7,6 +7,7 @@ Sitio estático para `parquedeldescanso.com.ar`. Se genera con Node, sin depende
 ```bash
 npm run build   # genera public/ (páginas, sitemap.xml, robots.txt, .htaccess)
 npm start       # servidor local en http://localhost:4800, se regenera al guardar cambios en src/
+npm run panel   # lo mismo, con el panel de modificaciones en modo local: http://localhost:4800/admin
 ```
 
 Requiere Node 18 o superior.
@@ -15,7 +16,7 @@ Requiere Node 18 o superior.
 
 | Qué | Archivo |
 | --- | --- |
-| Textos, precios, productos, puntos de venta, preguntas, teléfonos, WhatsApp, redes | `src/datos.js` |
+| Textos, precios, fotos, productos, puntos de venta, preguntas, teléfonos, WhatsApp, redes | El panel (`/admin`), que guarda en `src/contenido.json` |
 | Estructura de cada página | `src/paginas.js` |
 | Cabecera, pie, tarjetas y bloques compartidos | `src/plantillas.js` |
 | Íconos | `src/iconos.js` |
@@ -24,11 +25,41 @@ Requiere Node 18 o superior.
 | Envío de formularios (PHP) | `public/enviar.php` |
 | Fotos (1600 px más una versión `-800`) | `public/img/` |
 
-En la home, `oferta` (en `src/datos.js`) separa servicios y productos; `productosDestacados` arma "Lo más visitado este mes" (es una lista fija, se edita a mano cada mes) y `cifras` tiene los números y los datos "¿Sabías que…?".
+En la home, `inicio` tiene los títulos de cada sección y los accesos de "Categorías más destacadas"; `productosDestacados` arma "Lo más visitado este mes" (es una lista fija, se cambia desde el panel cada mes) y `cifras` tiene los números y los datos "¿Sabías que…?".
 
 En los títulos, la palabra entre asteriscos (`'La *cremación*'`) sale en dorado.
 
 Los archivos HTML de `public/` se generan solos. No hay que editarlos a mano: el build los borra y los vuelve a crear.
+
+## Panel de modificaciones
+
+Está en `/admin` y sirve para cambiar el contenido sin tocar código: textos, precios, fotos, puntos de venta, preguntas, testimonios y datos de contacto. Funciona como los paneles de AMG y Anticipar:
+
+- Se edita por secciones (Inicio, Servicios, Productos, Puntos de venta, Información, Datos generales). Cada producto tiene su propia sección.
+- Los cambios quedan como "cambios sin guardar" en el navegador (sobreviven si se cierra la pestaña) hasta tocar **Guardar y publicar**. Antes de guardar, el servidor arma todo el sitio con los cambios y, si algo falla (por ejemplo, una foto que no existe), no guarda y avisa.
+- **Vista previa** muestra la página con los cambios sin guardar, en tamaño computadora o celular.
+- Las fotos se suben desde el panel: el navegador las achica y se guardan en `public/img` con su versión `-800`.
+- **Historial de versiones** permite ver una versión anterior y volver a publicarla. Volver atrás no borra nada: crea una versión nueva.
+- Si otra persona guardó mientras tanto, el panel no pisa sus cambios: avisa.
+- Agregar productos nuevos (una página nueva) no se hace desde el panel: requiere tocar `src/contenido.json` y revisar el diseño.
+
+Los datos que el sitio no muestra no aparecen en el panel.
+
+### Modo local (en la computadora)
+
+`npm run panel` y entrar a http://localhost:4800/admin con **Entrar (modo local)**. Solo funciona desde la misma computadora y por `localhost`. Los cambios se guardan en `src/contenido.json`, se regenera `public/` y queda una copia de cada versión anterior en `.panel-copias/` (no se sube al repositorio). Para publicarlos, hacer commit y push (o subir `public/`, ver más abajo).
+
+### Modo GitHub (en el hosting)
+
+Para que el cliente edite desde internet, el sitio tiene que correr con Node (`npm start`) en un hosting que lo permita, con las variables de `.env.example` en un archivo `.env`:
+
+1. Crear una OAuth App en GitHub con la callback `https://<dominio>/admin/api/callback`.
+2. Completar `APP_URL`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `SESSION_SECRET` (32 caracteres o más) y `GITHUB_ALLOWED_LOGINS` (las cuentas que pueden editar, que además tienen que tener permiso de escritura en el repositorio).
+3. No definir `PANEL_LOCAL` en el hosting. Con GitHub configurado, el modo local queda apagado igual.
+
+Cada **Guardar y publicar** es un commit en `main` con el usuario que ingresó (contenido y fotos nuevas juntos), y además se aplica en ese mismo servidor, así que el sitio queda actualizado al instante. El push también actualiza la vista previa de GitHub Pages.
+
+La vista previa de GitHub Pages es solo HTML: ahí el panel no existe.
 
 ## Publicar
 
@@ -50,10 +81,10 @@ Están en `.htaccess`, que genera `build.js`: `/mas-info` va a `/contacto/`, `/p
 ## Pendiente del cliente
 
 - Texto definitivo de "Libertad" en la propuesta de valor (por ahora es el del sitio actual).
-- Testimonios. La sección invita a dejar uno hasta que haya.
+- Testimonios (se cargan desde el panel, con el permiso de cada familia). Mientras no haya, la home muestra la caja de comentarios de Google.
 - Fotos propias de los cinerarios Agua y Bosque.
 - Link real de Autogestión empresas (hoy lleva a empresaflores.com).
-- Cifras de la home: cremaciones del último año y cuántas fueron de familias de Tucumán (`cifras.numeros` en `src/datos.js`). Mientras estén vacías, el sitio muestra "Dato a confirmar".
+- Cifras de la home: cremaciones del último año y cuántas fueron de familias de Tucumán ("La cremación en números" en el panel). Mientras estén vacías, el sitio muestra "Dato a confirmar".
 - Recorrido 360 del Parque virtual (fotos 360 de cada punto del parque). Hoy la página dice "Próximamente".
 - Teléfonos con característica 0385 de Cecilia Serra (punto de venta).
 - Videos para el carrusel de la home, si los hay (hoy usa fotos).

@@ -1,2 +1,5 @@
 _vista-previa/
 node_modules/
+# Panel: claves y copias de seguridad locales
+.env
+.panel-copias/

@@ -32,9 +32,8 @@ function home() {
     <div class="hero__pie">
       <div class="contenedor hero__pie-contenedor">
         <div class="hero__pestanas" role="group" aria-label="Elegir diapositiva">${D.slides.map((s, i) => `
-          <button type="button" class="hero__pestana${i === 0 ? ' is-activo' : ''}" data-punto="${i}"${i === 0 ? ' aria-current="true"' : ''}>
+          <button type="button" class="hero__pestana${i === 0 ? ' is-activo' : ''}" data-punto="${i}" aria-label="Diapositiva ${i + 1}: ${esc(s.corto)}"${i === 0 ? ' aria-current="true"' : ''}>
             <span class="hero__barra" aria-hidden="true"></span>
-            <span class="hero__corto">${esc(s.corto)}</span>
           </button>`).join('')}
         </div>
         <div class="hero__controles">
@@ -57,44 +56,16 @@ function home() {
   </div>
 </section>`;
 
-  // ---- Nuestras categorías y servicios: servicios por un lado, productos por el otro ----
-  const subgrupos = (f) => (f.grupos
-    ? `<span class="oferta-card__lista">${f.grupos.map((g) => `<span>${esc(g.nombre)} <small>${g.productos.length}</small></span>`).join('')}</span>`
-    : f.productos
-      ? `<span class="oferta-card__lista">${f.productos.map((s) => `<span>${esc(ficha(s).nombre)}</span>`).join('')}</span>`
-      : '');
-  const tarjetaOferta = (slug, ancho) => {
-    const f = ficha(slug);
-    return `
-        <a class="oferta-card${ancho ? ' oferta-card--ancha' : ''}" href="${f.ruta}">
-          <span class="oferta-card__foto">${foto(f.img, '', { sizes: ancho ? '(max-width: 900px) 100vw, 70vw' : '(max-width: 900px) 100vw, 35vw' })}</span>
-          <span class="oferta-card__velo" aria-hidden="true"></span>
-          <span class="oferta-card__ico" aria-hidden="true">${icono(f.icono)}</span>
-          <span class="oferta-card__info">
-            <span class="oferta-card__nombre">${esc(f.nombre)}</span>
-            <span class="oferta-card__texto">${esc(f.resumen)}</span>
-            ${subgrupos(f)}
-            <span class="oferta-card__boton">Conocer más ${icono('flecha')}</span>
-          </span>
-        </a>`;
-  };
-  const grupoOferta = (titulo, bajada, slugs) => `
-      <div class="oferta__grupo" data-revelar>
-        <div class="oferta__cabeza">
-          <h3 class="oferta__titulo">${esc(titulo)}</h3>
-          <p>${esc(bajada)}</p>
-        </div>
-        <div class="oferta__tarjetas${slugs.length === 1 ? ' oferta__tarjetas--una' : ''}">${slugs.map((s) => tarjetaOferta(s, slugs.length === 1)).join('')}
-        </div>
-      </div>`;
-
-  const ofertaSec = `
-<section class="seccion" aria-labelledby="t-oferta" id="oferta">
+  // ---- Categorías más destacadas: accesos con ícono ----
+  const I = D.inicio;
+  const categorias = `
+<section class="seccion seccion--categorias" aria-labelledby="t-categorias" id="categorias">
   <div class="contenedor">
-    ${P.seccionCabeza({ id: 't-oferta', titulo: 'Nuestras categorías *y servicios*', texto: 'Lo separamos en dos para que sea fácil de entender: los servicios, que realizamos para tu familia, y los productos, que son los lugares del parque donde descansan las cenizas.' })}
-    <div class="oferta">
-      ${grupoOferta('Servicios', 'Lo que hacemos para tu familia: la cremación y las salas velatorias para la despedida.', D.oferta.servicios)}
-      ${grupoOferta('Productos', 'Los lugares del parque cinerario donde descansan las cenizas: parcelas, cinerarios y columbarios.', D.oferta.productos)}
+    <div class="destacadas" data-revelar>
+      <h2 class="titulo-l titulo-centro" id="t-categorias">${t(I.categorias.titulo)}</h2>
+      <ul class="destacadas__lista">${I.categorias.items.map((x) => `
+        <li><a class="destacadas__item" href="${esc(x.href)}"><span class="destacadas__ico">${icono(x.icono)}</span><span class="destacadas__nombre">${esc(x.nombre)}</span></a></li>`).join('')}
+      </ul>
     </div>
   </div>
 </section>`;
@@ -103,7 +74,7 @@ function home() {
   const productos = `
 <section class="seccion seccion--pegada" aria-labelledby="t-productos" id="mas-visitado">
   <div class="contenedor">
-    ${P.seccionCabeza({ id: 't-productos', titulo: 'Lo más visitado *este mes*', texto: 'Cada opción con su precio de referencia. Para contratar, acercate a cualquiera de nuestros puntos de venta.', link: ['Ver todos los productos y servicios', '/productos-y-servicios/'] })}
+    ${P.seccionCabeza({ id: 't-productos', centro: true, titulo: I.masVisitado.titulo, texto: I.masVisitado.texto, link: ['Ver todos los productos y servicios', '/productos-y-servicios/'] })}
     <div class="bento-productos">
       ${D.productosDestacados.map((s, i) => P.tarjetaProducto(s, { grande: i === 0, texto: true, sizes: i === 0 ? '(max-width: 760px) 100vw, 66vw' : '(max-width: 760px) 100vw, 33vw' })).join('')}
     </div>
@@ -126,8 +97,8 @@ function home() {
   <div class="contenedor">
     <div class="cifras" data-revelar>
       <div class="cifras__texto">
-        <h2 class="cifras__titulo" id="t-cifras">${t('La cremación, *en números*')}</h2>
-        <p class="cifras__bajada">Información clara para conocer la cremación y decidir con tranquilidad.</p>
+        <h2 class="cifras__titulo" id="t-cifras">${t(I.cifras.titulo)}</h2>
+        <p class="cifras__bajada">${esc(I.cifras.texto)}</p>
         <ul class="cifras__numeros">
           ${D.cifras.numeros.map((n) => `<li class="cifra"><span class="cifra__valor${n.valor ? '' : ' cifra__valor--pendiente'}">${n.valor ? esc(n.valor) : 'Dato a confirmar'}</span><span class="cifra__etiqueta">${esc(n.etiqueta)}</span></li>`).join('')}
           <li class="cifra"><span class="cifra__valor">${nOpciones}</span><span class="cifra__etiqueta">opciones para que descansen las cenizas</span></li>
@@ -160,7 +131,7 @@ function home() {
   const valor = `
 <section class="seccion" aria-labelledby="t-valor" id="propuesta">
   <div class="contenedor">
-    ${P.seccionCabeza({ id: 't-valor', titulo: 'Por qué las familias *eligen la cremación*', texto: 'Libertad, certeza, simplicidad, entorno y economía: cinco razones para elegir la cremación en Parque del Descanso.' })}
+    ${P.seccionCabeza({ id: 't-valor', centro: true, partir: true, titulo: I.razones.titulo, texto: I.razones.texto })}
     <div class="bento-valor">
       ${D.propuestaValor.map((v) => `
       <article class="valor valor--${v.id} tono-${v.tono}${v.destacado ? ' valor--destacado' : ''}${v.img ? ' valor--foto' : ''}" data-revelar>
@@ -173,29 +144,32 @@ function home() {
   </div>
 </section>`;
 
+  const T = I.testimonios;
   const testimonios = D.testimonios.length
     ? `<div class="testimonios" data-revelar>${D.testimonios.map((x) => `
         <figure class="testimonio">${icono('comillas')}<blockquote>${esc(x.texto)}</blockquote><figcaption><strong>${esc(x.nombre)}</strong>${x.detalle ? `<span>${esc(x.detalle)}</span>` : ''}</figcaption></figure>`).join('')}</div>`
-    : `<div class="testimonio-invitacion" data-revelar>
-        <span class="testimonio-invitacion__ico">${icono('comillas')}</span>
-        <div>
-          <p class="testimonio-invitacion__titulo">Tu experiencia puede acompañar a otra familia</p>
-          <p>Si te acompañamos en una despedida y querés contarnos cómo fue, tus palabras pueden ayudar a otras familias a decidir con tranquilidad.</p>
+    : '';
+  const google = `
+      <div class="google-opiniones" data-revelar>
+        <span class="google-opiniones__logo">${P.logoGoogle}</span>
+        <div class="google-opiniones__texto">
+          <p class="google-opiniones__titulo">${esc(T.cajaTitulo)}</p>
+          <p>${esc(T.cajaTexto)}</p>
         </div>
-        ${boton('Compartir mi experiencia', wa('Hola, quiero compartir mi experiencia con Parque del Descanso.'), { variante: 'borde', ico: 'whatsapp', externo: true })}
+        ${boton('Ver comentarios', sitio.google.ver, { variante: 'oscuro', ico: 'flechaDiag', externo: true })}
       </div>`;
 
   const testimoniosSec = `
-<section class="seccion seccion--pegada" aria-labelledby="t-testimonios">
+<section class="seccion seccion--pegada" aria-labelledby="t-testimonios" id="testimonios">
   <div class="contenedor">
-    ${P.seccionCabeza({ id: 't-testimonios', titulo: 'Testimonios de las familias *que acompañamos*', texto: 'Compartimos lo que nos cuentan las familias que acompañamos en su despedida.' })}
-    ${testimonios}
+    ${P.seccionCabeza({ id: 't-testimonios', centro: true, partir: true, titulo: T.titulo, texto: T.texto, link: [T.linkTexto, sitio.google.escribir, true] })}
+    ${testimonios}${google}
   </div>
 </section>`;
 
   return {
     ruta: '/', titulo: 'Inicio', descripcion: sitio.descripcion, claseBody: 'pagina-home',
-    cuerpo: hero + ofertaSec + productos + cifras + valor + testimoniosSec + P.bandaContacto({ conChip: false }),
+    cuerpo: hero + categorias + productos + cifras + valor + testimoniosSec + P.bandaContacto({ conChip: false, angosta: true }),
   };
 }
 
@@ -449,7 +423,8 @@ function detalleProducto(slug) {
   const f = ficha(slug);
   const padre = f.padre === 'salas-velatorias' ? D.salasVelatorias : D.parqueCinerario;
   const migas = [['Productos y servicios', '/productos-y-servicios/'], [padre.nombre, padre.ruta], [f.nombre, f.ruta]];
-  const waTexto = `Hola, quiero consultar por ${f.nombre}.`;
+  const esServicio = f.padre === 'salas-velatorias';
+  const waTexto = esServicio ? `Hola, quiero consultar por ${f.nombre}.` : `Hola, quiero contratar ${f.nombre}.`;
   const hermanos = (f.padre === 'salas-velatorias' ? padre.productos : padre.grupos.flatMap((g) => g.productos)).filter((s) => s !== slug);
   const otros = f.padre === 'salas-velatorias' ? hermanos : hermanos.sort((a, b) => (D.productos[b].grupo === f.grupo) - (D.productos[a].grupo === f.grupo)).slice(0, 3);
   const corto = f.nombreCorto || f.nombre;
@@ -470,7 +445,7 @@ function detalleProducto(slug) {
         <h2 class="titulo-m">Incluye</h2>
         <ul class="lista-check lista-check--grande">${f.caracteristicas.map((c) => `<li>${icono('check')}${esc(c)}</li>`).join('')}</ul>
       </div>
-      ${P.cajaPrecio(f.precios, { waTexto, nombre: f.nombre })}
+      ${P.cajaPrecio(f.precios, { waTexto, nombre: f.nombre, textoWa: esServicio ? 'Consultar por WhatsApp' : 'Contratar por WhatsApp' })}
     </div>
   </div>
 </section>
@@ -509,8 +484,10 @@ function puntosDeVenta() {
 
   const cuerpo = P.cabezaPagina({
     migas: [['Puntos de venta', '/puntos-de-venta/']], eyebrow: `${D.puntosDeVenta.length} puntos de venta`, titulo: 'Puntos de *venta*',
-    lead: 'Para acceder a nuestros servicios podés hacerlo por medio de los siguientes puntos de venta.',
-    acciones: boton('Consultar por WhatsApp', wa('Hola, quiero saber dónde contratar sus servicios.'), { variante: 'wa', ico: 'whatsapp', externo: true }),
+    acciones: `<div class="intro-venta">
+          <p>Nuestros servicios de cremación y salas velatorias se comercializan exclusivamente por medio de intermediarios regulados establecidos como puntos de venta. <a class="link-flecha" href="/productos-y-servicios/#servicios">Conocé los servicios ${icono('flecha')}</a></p>
+          <p>Nuestros <strong>productos</strong> podés adquirirlos de manera directa o bien por medio de nuestros puntos de venta. <a class="link-flecha" href="/productos-y-servicios/#productos">Conocé los productos ${icono('flecha')}</a></p>
+        </div>`,
   }) + `
 <section class="seccion seccion--pegada" aria-label="Listado de puntos de venta">
   <div class="contenedor">
@@ -528,13 +505,12 @@ function puntosDeVenta() {
 </section>
 <section class="seccion" aria-labelledby="t-prevision">
   <div class="contenedor">
-    ${P.seccionCabeza({ id: 't-prevision', eyebrow: 'Previsión', titulo: '¿Querés contar con el *resguardo* de nuestros servicios?', texto: 'Podés obtenerlos por medio de:' })}
-    <div class="prevision">${D.prevision.map((x, i) => `
-      <a class="prevision__item tono-${i ? 'mist' : 'sage'}" href="${x.href}" target="_blank" rel="noopener" data-revelar>
-        <span class="categoria__ico">${icono('escudo')}</span>
-        <span class="prevision__nombre">${esc(x.nombre)}</span>
-        <span class="prevision__texto">${esc(x.texto)}</span>
-        <span class="categoria__flecha" aria-hidden="true">${icono('flechaDiag')}</span>
+    ${P.seccionCabeza({ id: 't-prevision', eyebrow: 'Previsión', titulo: '¿Querés contar con el *resguardo* de nuestros servicios?', texto: 'Te recomendamos los siguientes proveedores:' })}
+    <div class="prevision">${D.prevision.map((x) => `
+      <a class="marca" href="${esc(x.href)}" target="_blank" rel="noopener" style="--marca: ${esc(x.color || '#161616')}" data-revelar>
+        <span class="marca__logo">${x.logo ? `<img src="/img/${esc(x.logo)}" alt="${esc(x.nombre)}" loading="lazy">` : esc(x.nombre)}</span>
+        <span class="marca__texto">${esc(x.texto)}</span>
+        <span class="marca__mas">Conocé más</span>
       </a>`).join('')}
     </div>
   </div>
@@ -782,31 +758,48 @@ function instalaciones() {
 // ---------- Cómo contratar ----------
 
 function comoContratar() {
-  const pasos = [
-    { ico: 'telefono', titulo: 'Consultanos', texto: `Llamanos al ${sitio.telefono.texto} o escribinos por WhatsApp. Te atendemos las 24 horas, los 365 días del año.`, acciones: boton('WhatsApp', wa('Hola, quiero saber cómo contratar un servicio.'), { variante: 'wa', ico: 'whatsapp', externo: true, chico: true }) },
-    { ico: 'parque', titulo: 'Elegí el servicio', texto: 'Cremación, parcelas, cinerarios, columbarios o salas velatorias, con su precio de referencia.', acciones: boton('Ver productos y servicios', '/productos-y-servicios/', { variante: 'borde', ico: 'flecha', chico: true }) },
-    { ico: 'pin', titulo: 'Contratalo en un punto de venta', texto: `Funerarias y empresas de servicios de San Miguel de Tucumán, Concepción y Aguilares.`, acciones: boton('Ver puntos de venta', '/puntos-de-venta/', { variante: 'oscuro', ico: 'flecha', chico: true }) },
-    { ico: 'escudo', titulo: 'O prevení con un plan', texto: 'Si querés contar con el resguardo de nuestros servicios, podés obtenerlos por medio de Anticipar o Asispre.', acciones: D.prevision.map((x) => boton(x.nombre, x.href, { variante: 'borde', ico: 'flechaDiag', externo: true, chico: true })).join('') },
-  ];
-  const cuerpo = P.cabezaPagina({
-    migas: [['Cómo contratar', '/como-contratar/']], eyebrow: 'Cómo contratar', titulo: 'Cómo contratar *nuestros servicios*',
-    lead: 'Nuestros servicios y productos no se contratan en forma directa: se contratan en cualquiera de nuestros puntos de venta. Te acompañamos en cada paso, con atención las 24 horas.',
-  }) + `
-<section class="seccion seccion--pegada" aria-label="Pasos">
-  <div class="contenedor">
-    <ol class="pasos">${pasos.map((p, i) => `
+  const WA = 'Hola, quiero saber cómo contratar un servicio.';
+  const WA_PROD = 'Hola, quiero contratar un producto del parque cinerario.';
+  const lista = (pasos) => `
+    <ol class="pasos${pasos.length === 3 ? ' pasos--tres' : ''}">${pasos.map((p) => `
       <li class="paso" data-revelar>
         <span class="motivo__ico">${icono(p.ico)}</span>
-        <h2 class="titulo-s">${esc(p.titulo)}</h2>
+        <h3 class="titulo-s">${esc(p.titulo)}</h3>
         <p>${esc(p.texto)}</p>
         <div class="acciones acciones--chicas">${p.acciones}</div>
       </li>`).join('')}
-    </ol>
+    </ol>`;
+  const servicios = [
+    { ico: 'telefono', titulo: 'Consultanos', texto: `Llamanos al ${sitio.telefono.texto} o escribinos por WhatsApp. Te atendemos las 24 horas, los 365 días del año.`, acciones: boton('WhatsApp', wa(WA), { variante: 'wa', ico: 'whatsapp', externo: true, chico: true }) },
+    { ico: 'cremacion', titulo: 'Elegí el servicio', texto: 'Cremación o salas velatorias, con su precio de referencia.', acciones: boton('Ver servicios', '/productos-y-servicios/#servicios', { variante: 'borde', ico: 'flecha', chico: true }) },
+    { ico: 'pin', titulo: 'Contratalo en un punto de venta', texto: 'Los servicios se comercializan exclusivamente por medio de nuestros puntos de venta: funerarias y empresas de servicios de San Miguel de Tucumán, Concepción y Aguilares.', acciones: boton('Ver puntos de venta', '/puntos-de-venta/', { variante: 'oscuro', ico: 'flecha', chico: true }) },
+    { ico: 'escudo', titulo: 'O prevení con un plan', texto: 'Si querés contar con el resguardo de nuestros servicios, podés obtenerlos por medio de Anticipar o Asispre.', acciones: D.prevision.map((x) => boton(x.nombre, x.href, { variante: 'borde', ico: 'flechaDiag', externo: true, chico: true })).join('') },
+  ];
+  const productos = [
+    { ico: 'parque', titulo: 'Elegí el producto', texto: 'Parcelas, cinerarios o columbarios del parque cinerario, con su precio de referencia.', acciones: boton('Ver productos', '/productos-y-servicios/#productos', { variante: 'borde', ico: 'flecha', chico: true }) },
+    { ico: 'whatsapp', titulo: 'Contratalo en forma directa', texto: `Escribinos por WhatsApp o llamanos al ${sitio.telefono.texto}. Te atendemos las 24 horas, los 365 días del año.`, acciones: boton('Contratar por WhatsApp', wa(WA_PROD), { variante: 'wa', ico: 'whatsapp', externo: true, chico: true }) },
+    { ico: 'pin', titulo: 'O en un punto de venta', texto: 'También podés adquirirlos en cualquiera de nuestros puntos de venta.', acciones: boton('Ver puntos de venta', '/puntos-de-venta/', { variante: 'oscuro', ico: 'flecha', chico: true }) },
+  ];
+  const cuerpo = P.cabezaPagina({
+    migas: [['Cómo contratar', '/como-contratar/']], eyebrow: 'Cómo contratar', titulo: 'Cómo contratar *nuestros servicios y productos*',
+    lead: 'Los servicios de cremación y salas velatorias se contratan por medio de nuestros puntos de venta. Los productos del parque cinerario podés adquirirlos de manera directa o en un punto de venta. Te acompañamos en cada paso, con atención las 24 horas.',
+    acciones: boton('Servicios', '#servicios', { variante: 'oscuro', ico: 'flecha' }) + boton('Productos', '#productos', { variante: 'borde', ico: 'flecha' }),
+  }) + `
+<section class="seccion seccion--pegada" aria-labelledby="t-c-servicios" id="servicios">
+  <div class="contenedor">
+    ${P.seccionCabeza({ id: 't-c-servicios', eyebrow: 'Servicios', titulo: 'Cómo contratar *nuestros servicios*', texto: 'Cremación y salas velatorias.' })}
+    ${lista(servicios)}
   </div>
-</section>` + P.bandaContacto({ waTexto: 'Hola, quiero saber cómo contratar un servicio.' });
+</section>
+<section class="seccion" aria-labelledby="t-c-productos" id="productos">
+  <div class="contenedor">
+    ${P.seccionCabeza({ id: 't-c-productos', eyebrow: 'Productos', titulo: 'Cómo contratar *nuestros productos*', texto: 'Parcelas, cinerarios y columbarios del parque cinerario.' })}
+    ${lista(productos)}
+  </div>
+</section>` + P.bandaContacto({ waTexto: WA });
   return {
-    ruta: '/como-contratar/', titulo: 'Cómo contratar nuestros servicios', migas: [['Cómo contratar', '/como-contratar/']], waTexto: 'Hola, quiero saber cómo contratar un servicio.',
-    descripcion: 'Cómo contratar la cremación, el parque cinerario o las salas velatorias de Parque del Descanso: consulta 24 h, puntos de venta y planes de previsión.',
+    ruta: '/como-contratar/', titulo: 'Cómo contratar', migas: [['Cómo contratar', '/como-contratar/']], waTexto: WA,
+    descripcion: 'Cómo contratar la cremación, las salas velatorias y los productos del parque cinerario de Parque del Descanso: consulta 24 h, puntos de venta, contratación directa y planes de previsión.',
     cuerpo,
   };
 }
