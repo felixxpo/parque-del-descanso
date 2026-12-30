@@ -1,5 +1,5 @@
 /* Parque del Descanso — estilos del sitio
-   Referencia visual: laliste.com (fondo cálido, cabecera en píldora, títulos con acento en itálica), en un tono sobrio y sereno acorde al rubro
+   Referencia visual: laliste.com (fondo cálido, cabecera en píldora, títulos con una palabra de acento en bronce), en un tono sobrio y sereno acorde al rubro
    Pensado para leer cómodo en celular y para adultos mayores: textos de 17px o más y buen contraste. */
 
 :root {
@@ -32,7 +32,6 @@
   --sombra: 0 1px 2px rgba(22, 22, 22, .04), 0 10px 30px rgba(22, 22, 22, .07);
 
   --f-titulo: 'Inter Tight', 'Segoe UI', system-ui, sans-serif;
-  --f-acento: 'Instrument Serif', Georgia, 'Times New Roman', serif;
   --f-cuerpo: 'Manrope', 'Segoe UI', system-ui, sans-serif;
 
   --ancho: 1240px;
@@ -93,12 +92,8 @@ input, select, textarea { font: inherit; color: inherit; }
 .titulo-m a, .titulo-s a { text-decoration: none; }
 .titulo-m a:hover { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; }
 
-/* Palabra de acento: itálica serif en un bronce apagado (sin brillos) */
-h1 em, h2 em, .formulario__titulo em {
-  font-family: var(--f-acento); font-style: italic; font-weight: 400; letter-spacing: -.01em;
-  font-size: 1.08em; line-height: .9; padding-right: .06em;
-  color: var(--oro-1);
-}
+/* Palabra de acento: la misma letra del título, en un bronce apagado (sin brillos) */
+h1 em, h2 em, .formulario__titulo em { font-style: normal; color: var(--oro-1); }
 .lead { font-size: clamp(18px, 1.6vw, 21px); line-height: 1.55; color: var(--tinta-2); max-width: 62ch; }
 
 /* ---------- chips y botones ---------- */
@@ -314,9 +309,8 @@ main { display: block; padding-bottom: clamp(64px, 8vw, 112px); }
   transform: translate3d(0, calc(var(--py, 0) * -.15px), 0); opacity: calc(1 - var(--py, 0) / 650);
 }
 .hero__texto { max-width: min(760px, 62%); color: rgba(255, 255, 255, .9); }
-.hero__texto .chip { margin-bottom: 22px; }
 .hero__titulo { color: #fff; font-size: clamp(46px, 7vw, 104px); line-height: .96; letter-spacing: -.05em; }
-.hero__titulo em { display: inline-block; font-size: 1.04em; color: var(--oro-claro); }
+.hero__titulo em { display: inline-block; color: var(--oro-claro); }
 .hero__texto p { max-width: 50ch; margin: 22px 0 28px; font-size: clamp(17px, 1.5vw, 20px); line-height: 1.55; }
 /* El texto de la diapositiva que entra aparece despacio, después del deslizamiento */
 .js .hero__texto > * { opacity: 0; transform: translateY(14px); transition: opacity .9s ease, transform .9s ease; }
@@ -342,7 +336,6 @@ main { display: block; padding-bottom: clamp(64px, 8vw, 112px); }
 .hero__pestana.is-activo .hero__barra::after { animation: hero-progreso var(--duracion, 8s) linear forwards; }
 [data-carrusel].is-pausado .hero__pestana.is-activo .hero__barra::after, [data-carrusel]:not(.is-listo) .hero__pestana.is-activo .hero__barra::after { animation: none; width: 100%; }
 @keyframes hero-progreso { to { width: 100%; } }
-.hero__num { flex: none; font: 400 15px var(--f-cuerpo); opacity: .75; }
 .hero__controles { flex: none; display: flex; align-items: center; gap: 8px; }
 .hero__btn {
   display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; color: #fff;
@@ -385,7 +378,6 @@ main { display: block; padding-bottom: clamp(64px, 8vw, 112px); }
   padding: clamp(16px, 2.2vw, 28px); border-radius: var(--radio-xl); background: var(--papel);
 }
 .oferta__cabeza { display: flex; flex-direction: column; gap: 10px; padding: clamp(8px, 1.4vw, 16px); }
-.oferta__num { color: var(--oro-1); font: italic 400 64px/1 var(--f-acento); }
 .oferta__titulo { font-size: clamp(40px, 4.6vw, 62px); line-height: 1; letter-spacing: -.045em; }
 .oferta__cabeza p { margin: 4px 0 0; max-width: 32ch; color: var(--tinta-2); font-size: 18px; line-height: 1.55; }
 .oferta__tarjetas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
@@ -421,7 +413,6 @@ main { display: block; padding-bottom: clamp(64px, 8vw, 112px); }
   display: flex; align-items: center; gap: clamp(18px, 3vw, 32px); margin-top: clamp(56px, 7vw, 96px);
   padding: clamp(24px, 3vw, 36px); border-radius: var(--radio-xl); background: var(--bosque); color: rgba(255, 255, 255, .84);
 }
-.division__num { flex: none; color: var(--oro-claro); font: italic 400 clamp(52px, 6vw, 84px)/1 var(--f-acento); }
 .division__titulo { color: #fff; font-size: clamp(34px, 4.4vw, 56px); letter-spacing: -.04em; }
 .division p { margin: 6px 0 0; max-width: 60ch; font-size: 17.5px; line-height: 1.5; }
 
@@ -485,16 +476,7 @@ main { display: block; padding-bottom: clamp(64px, 8vw, 112px); }
   border-radius: var(--radio-xl); background: var(--papel);
 }
 .cifras__texto { grid-area: texto; display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
-.cifras__sello {
-  display: inline-flex; align-items: center; gap: 12px; margin: 0; padding: 8px 16px 8px 12px;
-  border-radius: 999px; background: var(--tinta); color: #fff; font: 500 14.5px/1.2 var(--f-titulo);
-}
-.cifras__puntos { display: inline-flex; padding-left: 6px; }
-.cifras__puntos i { width: 20px; height: 20px; margin-left: -6px; border: 2px solid var(--tinta); border-radius: 50%; background: var(--sand); }
-.cifras__puntos i:nth-child(2) { background: var(--sage); }
-.cifras__puntos i:nth-child(3) { background: var(--mist); }
-.cifras__titulo { margin-top: clamp(16px, 2.6vh, 24px); font-size: clamp(40px, 4.2vw, 64px); line-height: .98; letter-spacing: -.05em; }
-.cifras__titulo em { font-family: var(--f-acento); font-style: italic; font-weight: 400; font-size: 1.06em; letter-spacing: -.01em; color: var(--oro-1); }
+.cifras__titulo { margin-top: 0; font-size: clamp(40px, 4.2vw, 64px); line-height: .98; letter-spacing: -.05em; }
 .cifras__bajada { max-width: 40ch; margin: clamp(10px, 2vh, 16px) 0 0; font-size: clamp(17px, 1.4vw, 19px); line-height: 1.5; }
 
 /* Números en filas: valor a la izquierda, qué significa a la derecha */
@@ -504,7 +486,7 @@ main { display: block; padding-bottom: clamp(64px, 8vw, 112px); }
   min-height: clamp(56px, 8vh, 76px); padding: 8px 0; border-top: 1px solid var(--linea);
 }
 .cifra:last-child { border-bottom: 1px solid var(--linea); }
-.cifra__valor { color: var(--tinta); font: italic 400 clamp(40px, 3.8vw, 54px)/1 var(--f-acento); }
+.cifra__valor { color: var(--tinta); font: 500 clamp(36px, 3.4vw, 48px)/1 var(--f-titulo); letter-spacing: -.04em; }
 .cifra__valor--pendiente {
   justify-self: start; padding: 5px 10px; border: 1px dashed rgba(107, 95, 69, .55); border-radius: 999px; white-space: nowrap;
   color: var(--oro-1); font: 500 13.5px/1.2 var(--f-titulo);
@@ -951,10 +933,6 @@ main { display: block; padding-bottom: clamp(64px, 8vw, 112px); }
 .paso:nth-child(2) .motivo__ico { background: var(--sand); }
 .paso:nth-child(3) .motivo__ico { background: var(--mist); }
 .paso:nth-child(4) .motivo__ico { background: var(--clay); }
-.paso__numero {
-  position: absolute; top: 22px; right: 26px; font: italic 400 46px/1 var(--f-acento);
-  color: var(--oro-1);
-}
 .paso p { font-size: 16.5px; }
 
 /* ---------- pie ---------- */
@@ -1066,12 +1044,13 @@ main { display: block; padding-bottom: clamp(64px, 8vw, 112px); }
   .hero { --hero-pie: 72px; }
   .hero__marco { min-height: 560px; }
   .hero__contenido { padding-top: 120px; padding-bottom: calc(var(--hero-pie) + 28px); }
-  .hero__texto .chip { margin-bottom: 16px; }
   .hero__texto p { margin: 16px 0 22px; }
   .hero__pie-contenedor { gap: 12px; }
   .hero__pestanas { display: flex; }
   .hero__pestana { flex: none; gap: 10px; padding-right: 16px; font-size: 15px; }
   .hero__pestana.is-activo { flex: 1; }
+  .hero__pestana:not(.is-activo) { width: 44px; }
+  .hero__pestana:not(.is-activo) .hero__barra { background: rgba(255, 255, 255, .45); }
   .hero__pestana:not(.is-activo) .hero__corto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .hero__barra { right: 12px; }
   .hero__btn[data-anterior], .hero__btn[data-siguiente] { display: none; }
@@ -1081,7 +1060,6 @@ main { display: block; padding-bottom: clamp(64px, 8vw, 112px); }
   .ayuda__btn { min-height: 52px; font-size: 16.5px; }
   .oferta-card { min-height: 440px; }
   .oferta__tarjetas { grid-template-columns: 1fr; }
-  .oferta__num { font-size: 52px; }
   .division { align-items: flex-start; }
   .categorias { grid-template-columns: 1fr; }
   .categoria { min-height: 0; }
@@ -1120,8 +1098,6 @@ main { display: block; padding-bottom: clamp(64px, 8vw, 112px); }
   .cabecera__autogestion { display: none; }
   .bento-productos { grid-template-columns: 1fr; }
   .producto--grande { grid-column: span 1; min-height: 420px; }
-  .cifras__sello { padding-left: 16px; font-size: 13.5px; }
-  .cifras__sello .cifras__puntos { display: none; }
   .cifra { grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 14px 0; }
   .sabias__mazo { min-height: 380px; margin: 10px 8px 0; }
   .sabias__texto { left: 10px; right: 10px; bottom: 10px; padding: 14px 16px; }

@@ -26,7 +26,7 @@ Requiere Node 18 o superior.
 
 En la home, `oferta` (en `src/datos.js`) separa servicios y productos; `productosDestacados` arma "Lo más visitado este mes" (es una lista fija, se edita a mano cada mes) y `cifras` tiene los números y los datos "¿Sabías que…?".
 
-En los títulos, la palabra entre asteriscos (`'La *cremación*'`) sale en cursiva dorada.
+En los títulos, la palabra entre asteriscos (`'La *cremación*'`) sale en dorado.
 
 Los archivos HTML de `public/` se generan solos. No hay que editarlos a mano: el build los borra y los vuelve a crear.
 

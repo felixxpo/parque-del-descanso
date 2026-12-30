@@ -16,7 +16,6 @@ function home() {
         <div class="hero__velo" aria-hidden="true"></div>
         <div class="contenedor hero__contenido">
           <div class="hero__texto">
-            ${chip(s.eyebrow, 'chip--vidrio')}
             <h2 class="hero__titulo">${esc(s.titulo)} <em>${esc(s.acento)}</em></h2>
             <p>${esc(s.texto)}</p>
             ${boton(s.boton.texto, s.boton.href, { variante: 'claro', ico: 'flecha', attrs: i === 0 ? '' : 'tabindex="-1"' })}
@@ -35,7 +34,6 @@ function home() {
         <div class="hero__pestanas" role="group" aria-label="Elegir diapositiva">${D.slides.map((s, i) => `
           <button type="button" class="hero__pestana${i === 0 ? ' is-activo' : ''}" data-punto="${i}"${i === 0 ? ' aria-current="true"' : ''}>
             <span class="hero__barra" aria-hidden="true"></span>
-            <span class="hero__num" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span>
             <span class="hero__corto">${esc(s.corto)}</span>
           </button>`).join('')}
         </div>
@@ -80,10 +78,9 @@ function home() {
           </span>
         </a>`;
   };
-  const grupoOferta = (num, titulo, bajada, slugs) => `
+  const grupoOferta = (titulo, bajada, slugs) => `
       <div class="oferta__grupo" data-revelar>
         <div class="oferta__cabeza">
-          <span class="oferta__num">${num}</span>
           <h3 class="oferta__titulo">${esc(titulo)}</h3>
           <p>${esc(bajada)}</p>
         </div>
@@ -94,10 +91,10 @@ function home() {
   const ofertaSec = `
 <section class="seccion" aria-labelledby="t-oferta" id="oferta">
   <div class="contenedor">
-    ${P.seccionCabeza({ id: 't-oferta', eyebrow: 'Qué ofrecemos', titulo: 'Nuestras categorías *y servicios*', texto: 'Lo separamos en dos para que sea fácil de entender: los servicios, que realizamos para tu familia, y los productos, que son los lugares del parque donde descansan las cenizas.' })}
+    ${P.seccionCabeza({ id: 't-oferta', titulo: 'Nuestras categorías *y servicios*', texto: 'Lo separamos en dos para que sea fácil de entender: los servicios, que realizamos para tu familia, y los productos, que son los lugares del parque donde descansan las cenizas.' })}
     <div class="oferta">
-      ${grupoOferta('01', 'Servicios', 'Lo que hacemos para tu familia: la cremación y las salas velatorias para la despedida.', D.oferta.servicios)}
-      ${grupoOferta('02', 'Productos', 'Los lugares del parque cinerario donde descansan las cenizas: parcelas, cinerarios y columbarios.', D.oferta.productos)}
+      ${grupoOferta('Servicios', 'Lo que hacemos para tu familia: la cremación y las salas velatorias para la despedida.', D.oferta.servicios)}
+      ${grupoOferta('Productos', 'Los lugares del parque cinerario donde descansan las cenizas: parcelas, cinerarios y columbarios.', D.oferta.productos)}
     </div>
   </div>
 </section>`;
@@ -106,7 +103,7 @@ function home() {
   const productos = `
 <section class="seccion seccion--pegada" aria-labelledby="t-productos" id="mas-visitado">
   <div class="contenedor">
-    ${P.seccionCabeza({ id: 't-productos', eyebrow: 'Destacados del mes', titulo: 'Lo más visitado *este mes*', texto: 'Cada opción con su precio de referencia. Para contratar, acercate a cualquiera de nuestros puntos de venta.', link: ['Ver todos los productos y servicios', '/productos-y-servicios/'] })}
+    ${P.seccionCabeza({ id: 't-productos', titulo: 'Lo más visitado *este mes*', texto: 'Cada opción con su precio de referencia. Para contratar, acercate a cualquiera de nuestros puntos de venta.', link: ['Ver todos los productos y servicios', '/productos-y-servicios/'] })}
     <div class="bento-productos">
       ${D.productosDestacados.map((s, i) => P.tarjetaProducto(s, { grande: i === 0, texto: true, sizes: i === 0 ? '(max-width: 760px) 100vw, 66vw' : '(max-width: 760px) 100vw, 33vw' })).join('')}
     </div>
@@ -129,7 +126,6 @@ function home() {
   <div class="contenedor">
     <div class="cifras" data-revelar>
       <div class="cifras__texto">
-        <p class="cifras__sello"><span class="cifras__puntos" aria-hidden="true"><i></i><i></i><i></i></span>Primero en el NOA, único en Tucumán</p>
         <h2 class="cifras__titulo" id="t-cifras">${t('La cremación, *en números*')}</h2>
         <p class="cifras__bajada">Información clara para conocer la cremación y decidir con tranquilidad.</p>
         <ul class="cifras__numeros">
@@ -164,13 +160,12 @@ function home() {
   const valor = `
 <section class="seccion" aria-labelledby="t-valor" id="propuesta">
   <div class="contenedor">
-    ${P.seccionCabeza({ id: 't-valor', eyebrow: 'Cinco razones', titulo: 'Por qué las familias *eligen la cremación*', texto: 'Libertad, certeza, simplicidad, entorno y economía: cinco razones para elegir la cremación en Parque del Descanso.' })}
+    ${P.seccionCabeza({ id: 't-valor', titulo: 'Por qué las familias *eligen la cremación*', texto: 'Libertad, certeza, simplicidad, entorno y economía: cinco razones para elegir la cremación en Parque del Descanso.' })}
     <div class="bento-valor">
       ${D.propuestaValor.map((v) => `
       <article class="valor valor--${v.id} tono-${v.tono}${v.destacado ? ' valor--destacado' : ''}${v.img ? ' valor--foto' : ''}" data-revelar>
         ${v.img ? `<span class="valor__foto">${foto(v.img, '', { sizes: '(max-width: 760px) 100vw, 33vw' })}</span><span class="valor__velo" aria-hidden="true"></span>` : ''}
         <span class="valor__ico">${icono(v.icono)}</span>
-        ${v.destacado ? chip('Primer crematorio de Argentina con salas de espera con ventanales', 'chip--vidrio') : ''}
         <h3 class="valor__titulo">${esc(v.titulo)}</h3>
         <div class="valor__texto">${P.parrafos(v.texto)}</div>
       </article>`).join('')}
@@ -193,14 +188,14 @@ function home() {
   const testimoniosSec = `
 <section class="seccion seccion--pegada" aria-labelledby="t-testimonios">
   <div class="contenedor">
-    ${P.seccionCabeza({ id: 't-testimonios', eyebrow: 'Testimonios', titulo: 'Testimonios de las familias *que acompañamos*', texto: 'Compartimos lo que nos cuentan las familias que acompañamos en su despedida.' })}
+    ${P.seccionCabeza({ id: 't-testimonios', titulo: 'Testimonios de las familias *que acompañamos*', texto: 'Compartimos lo que nos cuentan las familias que acompañamos en su despedida.' })}
     ${testimonios}
   </div>
 </section>`;
 
   return {
     ruta: '/', titulo: 'Inicio', descripcion: sitio.descripcion, claseBody: 'pagina-home',
-    cuerpo: hero + ofertaSec + productos + cifras + valor + testimoniosSec + P.bandaContacto(),
+    cuerpo: hero + ofertaSec + productos + cifras + valor + testimoniosSec + P.bandaContacto({ conChip: false }),
   };
 }
 
@@ -216,7 +211,6 @@ function productosYServicios() {
   }) + `
 <div class="contenedor" id="servicios">
   <div class="division" data-revelar>
-    <span class="division__num">01</span>
     <div><h2 class="division__titulo">Servicios</h2><p>Lo que hacemos para tu familia: la cremación y las salas velatorias para la despedida.</p></div>
   </div>
 </div>
@@ -243,7 +237,6 @@ function productosYServicios() {
 </section>
 <div class="contenedor" id="productos">
   <div class="division" data-revelar>
-    <span class="division__num">02</span>
     <div><h2 class="division__titulo">Productos</h2><p>Los lugares del parque cinerario donde descansan las cenizas: parcelas, cinerarios y columbarios.</p></div>
   </div>
 </div>
@@ -803,7 +796,6 @@ function comoContratar() {
   <div class="contenedor">
     <ol class="pasos">${pasos.map((p, i) => `
       <li class="paso" data-revelar>
-        <span class="paso__numero">${String(i + 1).padStart(2, '0')}</span>
         <span class="motivo__ico">${icono(p.ico)}</span>
         <h2 class="titulo-s">${esc(p.titulo)}</h2>
         <p>${esc(p.texto)}</p>

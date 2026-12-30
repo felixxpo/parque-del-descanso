@@ -241,7 +241,7 @@ ${p.noindex ? '<meta name="robots" content="noindex">\n' : ''}<meta property="og
 <link rel="apple-touch-icon" href="/img/isotipo-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Instrument+Serif:ital@1&family=Manrope:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Manrope:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="/css/site.css?v=${VERSION}">
 <script>document.documentElement.classList.add('js')</script>
 ${ld.map((o) => `<script type="application/ld+json">${JSON.stringify(o)}</script>`).join('\n')}
@@ -367,13 +367,13 @@ function cajaPrecio(precios, { titulo = 'Precio de referencia', waTexto, nombre 
 </aside>`;
 }
 
-function bandaContacto({ titulo = 'Te ayudamos con *las dudas que tengas*', texto = 'Te atendemos las 24 horas, los 365 días del año, por teléfono o WhatsApp. Para contratar, acercate a cualquiera de nuestros puntos de venta.', waTexto } = {}) {
+function bandaContacto({ titulo = 'Te ayudamos con *las dudas que tengas*', texto = 'Te atendemos las 24 horas, los 365 días del año, por teléfono o WhatsApp. Para contratar, acercate a cualquiera de nuestros puntos de venta.', waTexto, conChip = true } = {}) {
   return `
 <section class="seccion seccion--banda">
   <div class="contenedor">
     <div class="banda" data-revelar>
       <div class="banda__texto">
-        ${chip('Atención 24 h', 'chip--oscuro')}
+        ${conChip ? chip('Atención 24 h', 'chip--oscuro') : ''}
         <h2 class="titulo-l">${t(titulo)}</h2>
         <p>${esc(texto)}</p>
       </div>
