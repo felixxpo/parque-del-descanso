@@ -1,7 +1,8 @@
 /*
   Panel en GitHub Pages, sin servidor. Solo lo usa la copia del panel que arma vista-previa.js.
   Hace en el navegador lo mismo que panel/index.js en el servidor:
-  - cada persona ingresa con su clave de acceso de GitHub (necesita permiso de escritura en el repositorio);
+  - se ingresa con la contraseña del panel: abre la llave de GitHub guardada y cifrada en panel/candado.json
+    (la arma npm run contrasena). Si no hay candado, cada persona ingresa con su propia clave de GitHub;
   - el contenido se lee del repositorio y cada guardado es un commit en la rama principal,
     que vuelve a publicar el sitio (GitHub Actions);
   - la vista previa y la revisión antes de guardar usan el generador del sitio (admin/generador.js).
@@ -59,22 +60,51 @@
 
   // ---------- clave de acceso ----------
 
+  var MODO = 'pdd-panel-modo';
   function leerClave() { try { return sessionStorage.getItem(CLAVE) || localStorage.getItem(CLAVE) || ''; } catch (e) { return ''; } }
-  function borrarClave() { try { sessionStorage.removeItem(CLAVE); localStorage.removeItem(CLAVE); } catch (e) { /* nada */ } }
-  function ponerClave(c, recordar) { borrarClave(); try { (recordar ? localStorage : sessionStorage).setItem(CLAVE, c); } catch (e) { /* nada */ } }
+  function leerModo() { try { return sessionStorage.getItem(MODO) || localStorage.getItem(MODO) || ''; } catch (e) { return ''; } }
+  function borrarClave() { try { [sessionStorage, localStorage].forEach(function (s) { s.removeItem(CLAVE); s.removeItem(MODO); }); } catch (e) { /* nada */ } }
+  function ponerClave(c, recordar, modo) {
+    borrarClave();
+    try { var s = recordar ? localStorage : sessionStorage; s.setItem(CLAVE, c); s.setItem(MODO, modo); } catch (e) { /* nada */ }
+  }
+
+  // ---------- contraseña del panel ----------
+  // panel/candado.json tiene la llave de GitHub cifrada con AES-256-GCM; la clave de cifrado sale
+  // de la contraseña con PBKDF2-SHA256 (ver panel/contrasena.js, que lo arma igual).
+
+  function deBase64url(s) {
+    s = String(s || '').replace(/-/g, '+').replace(/_/g, '/');
+    while (s.length % 4) s += '=';
+    return bytes(s);
+  }
+
+  async function abrirCandado(contrasena) {
+    var k = CFG.candado;
+    if (!window.crypto || !crypto.subtle) throw falla(400, 'Este navegador no puede abrir el panel. Probá con Chrome, Edge, Firefox o Safari actualizados.');
+    var base = await crypto.subtle.importKey('raw', new TextEncoder().encode(String(contrasena).normalize('NFC')), 'PBKDF2', false, ['deriveKey']);
+    var llave = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: deBase64url(k.sal), iterations: k.iteraciones, hash: 'SHA-256' },
+      base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    var plano;
+    try { plano = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: deBase64url(k.iv) }, llave, deBase64url(k.cifrado)); } catch (e) { throw falla(400, 'La contraseña no es correcta.'); }
+    return JSON.parse(new TextDecoder().decode(plano)).clave;
+  }
 
   // ---------- GitHub ----------
 
   async function gh(ruta, opciones) {
     opciones = opciones || {};
     var clave = opciones.clave || leerClave();
-    if (!clave) throw falla(401, 'Ingresá con tu clave de acceso de GitHub.');
+    if (!clave) throw falla(401, 'Volvé a ingresar al panel.');
     var pedido = { method: opciones.method || 'GET', cache: 'no-store', headers: { Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + clave } };
     if (opciones.body) { pedido.headers['Content-Type'] = 'application/json'; pedido.body = JSON.stringify(opciones.body); }
     var r;
     try { r = await fetch(CFG.api + ruta, pedido); } catch (e) { throw falla(503, 'No hay conexión con GitHub. Revisá internet y probá de nuevo.'); }
     var datos = await r.json().catch(function () { return {}; });
-    if (r.status === 401) throw falla(401, 'GitHub no aceptó la clave: puede que haya vencido o que no esté completa. Ingresá de nuevo.');
+    if (r.status === 401) {
+      if (!opciones.clave && leerModo() === 'contrasena') throw falla(401, 'Tu sesión venció. Volvé a ingresar con la contraseña: tus cambios sin guardar siguen acá.');
+      throw falla(401, 'GitHub no aceptó la clave: puede que haya vencido o que no esté completa. Ingresá de nuevo.');
+    }
     if (!r.ok) {
       if ((r.status === 403 || r.status === 404) && opciones.method && opciones.method !== 'GET') throw falla(403, 'Tu cuenta de GitHub no tiene permiso para guardar en el sitio.');
       throw falla(r.status === 409 || r.status === 422 ? r.status : 502, datos.message ? 'GitHub: ' + datos.message : 'GitHub respondió ' + r.status + '.');
@@ -220,18 +250,41 @@
 
   async function atender(ruta, params, b) {
     if (ruta === '/admin/api/estado') {
-      var est = { github: false, local: false, clave: true, repo: CFG.dueno + '/' + CFG.repo, usuario: null, modo: null };
+      var est = { github: false, local: false, clave: !CFG.candado, contrasena: !!CFG.candado, repo: CFG.dueno + '/' + CFG.repo, usuario: null, modo: null };
       if (!leerClave()) return est;
+      var compartida = leerModo() === 'contrasena';
       try {
-        var u = await gh('/user');
-        est.usuario = { login: u.login, nombre: u.name || u.login, avatar: u.avatar_url || '' };
+        if (compartida) {
+          // La llave es una sola para todos: no se muestra de qué cuenta es
+          await gh(REPO);
+          est.usuario = { login: 'equipo', nombre: 'Equipo', avatar: '' };
+        } else {
+          var u = await gh('/user');
+          est.usuario = { login: u.login, nombre: u.name || u.login, avatar: u.avatar_url || '' };
+        }
         est.modo = 'github';
       } catch (e) {
         if (e.status !== 401) throw e;
         borrarClave();
-        est.error = e.message;
+        // Con la contraseña no se muestra error: si la llave cambió, alcanza con volver a ingresar
+        if (!compartida) est.error = e.message;
       }
       return est;
+    }
+
+    if (ruta === '/admin/api/ingresar-contrasena') {
+      if (!CFG.candado) throw falla(400, 'El panel no tiene contraseña configurada.');
+      var contrasena = String((b && b.contrasena) || '');
+      if (!contrasena) throw falla(400, 'Escribí la contraseña.');
+      var llave = await abrirCandado(contrasena);
+      try {
+        await gh(REPO, { clave: llave });
+      } catch (e) {
+        if (e.status === 401) throw falla(403, 'El acceso del panel venció. Avisale a quien administra el sitio.');
+        throw e;
+      }
+      ponerClave(llave, !!b.recordar, 'contrasena');
+      return { ok: true };
     }
 
     if (ruta === '/admin/api/ingresar-clave') {
@@ -242,13 +295,13 @@
       if (alcances !== null && !/(^|[\s,])(public_)?repo([\s,]|$)/.test(alcances)) throw falla(400, 'A la clave le falta el permiso «public_repo». Creala de nuevo con ese permiso marcado.');
       var repo = await gh(REPO, { clave: clave });
       if (!repo.permissions || !repo.permissions.push) throw falla(403, 'La cuenta @' + r.datos.login + ' no tiene permiso para editar el sitio. Hay que agregarla como colaboradora del repositorio ' + CFG.dueno + '/' + CFG.repo + '.');
-      ponerClave(clave, !!b.recordar);
+      ponerClave(clave, !!b.recordar, 'clave');
       return { ok: true };
     }
 
     if (ruta === '/admin/api/salir') { borrarClave(); return { ok: true }; }
 
-    if (!leerClave()) throw falla(401, 'Ingresá con tu clave de acceso de GitHub.');
+    if (!leerClave()) throw falla(401, 'Volvé a ingresar al panel.');
 
     if (ruta === '/admin/api/contenido') {
       var c = await leerContenido();
@@ -300,7 +353,7 @@
     try {
       return { status: 200, datos: await atender(partes[0], new URLSearchParams(partes[1] || ''), cuerpo || {}) };
     } catch (e) {
-      if (e.status === 401 && partes[0] !== '/admin/api/ingresar-clave') borrarClave();
+      if (e.status === 401 && partes[0].indexOf('/admin/api/ingresar-') !== 0) borrarClave();
       if (!e.status) console.error('Panel:', e);
       return { status: e.status || 500, datos: { error: e.status ? e.message : 'Algo salió mal: ' + e.message } };
     }

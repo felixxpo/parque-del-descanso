@@ -3,7 +3,8 @@
 // así que se les agrega ese prefijo. Además, cada página lleva noindex para que los buscadores
 // no indexen la vista previa. El sitio real se sigue subiendo desde public/: este script no lo toca.
 // También arma el panel de modificaciones en /admin/, en la versión que funciona sin servidor:
-// cada persona ingresa con su clave de acceso de GitHub y cada guardado es un commit en el repositorio.
+// se ingresa con la contraseña del panel (panel/candado.json, ver npm run contrasena) o, si no hay,
+// con una clave de GitHub propia. Cada guardado es un commit en el repositorio.
 // Uso: node build.js && node vista-previa.js   (BASE=otro-nombre para cambiar el prefijo)
 const fs = require('fs');
 const path = require('path');
@@ -43,6 +44,18 @@ function copiar(desde, hacia) {
 }
 
 // ---------- panel de modificaciones sin servidor ----------
+
+// La llave de GitHub del panel, cifrada con la contraseña (la arma panel/contrasena.js)
+function leerCandado() {
+  const archivo = path.join(__dirname, 'panel', 'candado.json');
+  if (!fs.existsSync(archivo)) return null;
+  const k = JSON.parse(fs.readFileSync(archivo, 'utf8'));
+  const b64 = /^[A-Za-z0-9_-]+$/;
+  if (k.version !== 1 || !Number.isInteger(k.iteraciones) || k.iteraciones < 100000 || ![k.sal, k.iv, k.cifrado].every((x) => b64.test(x || ''))) {
+    throw new Error('panel/candado.json no es válido: volvé a armarlo con npm run contrasena');
+  }
+  return { version: 1, iteraciones: k.iteraciones, sal: k.sal, iv: k.iv, cifrado: k.cifrado };
+}
 
 function armarPanel() {
   const PANEL = path.join(__dirname, 'panel', 'public');
@@ -101,6 +114,8 @@ ${modulos.join(',\n')}
     api: process.env.PANEL_API || 'https://api.github.com',
     crudo: process.env.PANEL_CRUDO || 'https://raw.githubusercontent.com',
   };
+  const candado = leerCandado();
+  if (candado) cfg.candado = candado;
   let html = fs.readFileSync(path.join(PANEL, 'index.html'), 'utf8')
     .replace('href="/admin/panel.css"', `href="/admin/panel.css?v=${vCss}"`)
     .replace('<script src="/admin/esquema.js"></script>', `<script>window.PANEL_CFG = ${JSON.stringify(cfg)};</script>

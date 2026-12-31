@@ -61,12 +61,20 @@ Cada **Guardar y publicar** es un commit en `main` con el usuario que ingresó (
 
 ### En la vista previa de GitHub Pages (sin servidor)
 
-El panel también está en https://felixxpo.github.io/parque-del-descanso/admin/ y funciona sin hosting:
+El panel también está en https://felixxpo.github.io/parque-del-descanso/admin/ y funciona sin hosting.
 
-- Se ingresa con una **clave de acceso de GitHub** (token clásico con el permiso `public_repo`). El link para crearla está en la pantalla de ingreso: <https://github.com/settings/tokens/new?scopes=public_repo&description=Panel%20Parque%20del%20Descanso>. Conviene ponerle vencimiento.
-- Solo pueden guardar las cuentas con permiso de escritura en el repositorio (el dueño y los colaboradores que se agreguen en GitHub).
-- La clave queda en ese navegador: hasta cerrar la pestaña, o en la computadora si se marca «Recordarla en esta computadora». **Salir** la borra.
-- Cada **Guardar y publicar** es un commit en `main` con la cuenta de quien ingresó, y la vista previa se actualiza sola en uno o dos minutos. Cada foto subida es un commit aparte, en el momento.
+**Ingreso con contraseña.** Todos entran con la misma contraseña, sin cuenta de GitHub. Para armarla o cambiarla:
+
+1. `npm run contrasena` (o `node panel/contrasena.js`). Muestra el link para crear una llave de GitHub *fine-grained*: en «Repository access» va solo este repositorio y en «Permissions», «Contents» va en «Read and write». No acepta claves clásicas, porque sirven para todos los repositorios de la cuenta.
+2. Pegar la llave y elegir la contraseña (mínimo 10 caracteres; conviene una frase). El programa revisa la llave con GitHub y guarda en `panel/candado.json` la llave cifrada con la contraseña (AES-256-GCM, clave derivada con PBKDF2-SHA256 de 600.000 vueltas). Ni la llave ni la contraseña se guardan en otro lado.
+3. Commit y push de `panel/candado.json`. `vista-previa.js` lo pone en el panel publicado.
+
+El archivo cifrado queda público (en el repositorio y en el sitio), así que la contraseña es lo único que protege el sitio: tiene que ser larga. Para sacarle el acceso a alguien no alcanza con cambiar la contraseña, porque la anterior sigue abriendo las versiones viejas del archivo en el historial: hay que crear una llave nueva y borrar la vieja en https://github.com/settings/personal-access-tokens. Lo mismo cuando la llave vence: el panel avisa «El acceso del panel venció» y hay que repetir los pasos.
+
+Sin `panel/candado.json`, el panel pide en cambio una **clave de acceso de GitHub** propia (token clásico con `public_repo`), y solo guardan las cuentas con permiso de escritura en el repositorio.
+
+- La llave queda en ese navegador hasta cerrar la pestaña, o en la computadora si se marca «Recordarme en esta computadora». **Salir** la borra.
+- Cada **Guardar y publicar** es un commit en `main` (con la contraseña, a nombre de la cuenta dueña de la llave), y la vista previa se actualiza sola en uno o dos minutos. Cada foto subida es un commit aparte, en el momento.
 - La vista previa del panel y la revisión antes de guardar usan el mismo generador del sitio, empaquetado para el navegador por `vista-previa.js` (`admin/generador.js`, con las medidas de las fotos en `admin/medidas.json`). El código propio de esta versión está en `panel/public/estatico.js`.
 - `src/contenido.json` queda actualizado en el repositorio, pero `public/` no: antes de subir el sitio a un hosting, correr `npm run build`.
 

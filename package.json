@@ -6,7 +6,8 @@
   "scripts": {
     "build": "node build.js",
     "start": "node serve.js",
-    "panel": "node serve.js --local"
+    "panel": "node serve.js --local",
+    "contrasena": "node panel/contrasena.js"
   },
   "engines": {
     "node": ">=18"

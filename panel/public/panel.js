@@ -119,7 +119,7 @@
       r = await fetch(ruta, o);
       datos = await r.json().catch(function () { return {}; });
     }
-    if (r.status === 401 && ruta !== '/admin/api/estado' && ruta !== '/admin/api/ingresar-clave') {
+    if (r.status === 401 && ruta !== '/admin/api/estado' && ruta.indexOf('/admin/api/ingresar-') !== 0) {
       guardarLocalYa();
       mostrarIngreso(datos.error || 'Tu sesión venció. Volvé a ingresar: tus cambios sin guardar siguen acá.');
     }
@@ -833,24 +833,31 @@
     $('#ingreso-github').hidden = !est.github;
     $('#ingreso-local').hidden = !est.local;
     $('#ingreso-clave').hidden = !est.clave;
-    $('#ingreso-nota').textContent = est.clave ? 'Tu cuenta de GitHub tiene que tener permiso para editar el repositorio del sitio.'
-      : est.github ? 'Solo pueden ingresar las cuentas de GitHub autorizadas.'
-        : est.local ? 'Modo local: los cambios se guardan en el sitio de esta computadora.'
-          : 'El panel todavía no está configurado. Las instrucciones están en el README del sitio.';
-    if (est.clave) $('#clave-github').focus();
+    $('#ingreso-contrasena').hidden = !est.contrasena;
+    $('#ingreso-nota').textContent = est.contrasena ? 'Si no tenés la contraseña, pedísela a quien administra el sitio.'
+      : est.clave ? 'Tu cuenta de GitHub tiene que tener permiso para editar el repositorio del sitio.'
+        : est.github ? 'Solo pueden ingresar las cuentas de GitHub autorizadas.'
+          : est.local ? 'Modo local: los cambios se guardan en el sitio de esta computadora.'
+            : 'El panel todavía no está configurado. Las instrucciones están en el README del sitio.';
+    if (est.contrasena) $('#contrasena-panel').focus();
+    else if (est.clave) $('#clave-github').focus();
   }
 
-  async function entrarConClave(e) {
+  // Ingreso en la versión de GitHub Pages: con la contraseña del panel o con una clave de GitHub
+  async function entrarCon(e, ruta, campo, recordar, nombre) {
     e.preventDefault();
-    var btn = $('#ingreso-clave button[type=submit]');
+    var btn = e.target.querySelector('button[type=submit]');
     btn.disabled = true; btn.textContent = 'Ingresando…';
     try {
-      await pedir('/admin/api/ingresar-clave', { body: { clave: $('#clave-github').value, recordar: $('#clave-recordar').checked } });
-      $('#clave-github').value = '';
+      var cuerpo = { recordar: $(recordar).checked };
+      cuerpo[nombre] = $(campo).value;
+      await pedir(ruta, { body: cuerpo });
+      $(campo).value = '';
       location.reload();
     } catch (err) {
       btn.disabled = false; btn.textContent = 'Ingresar';
       var caja = $('#ingreso-error'); caja.hidden = false; caja.textContent = err.message;
+      $(campo).select();
     }
   }
 
@@ -872,7 +879,8 @@
 
   async function iniciar() {
     $('#ingreso-local').onclick = entrarLocal;
-    $('#ingreso-clave').onsubmit = entrarConClave;
+    $('#ingreso-clave').onsubmit = function (e) { entrarCon(e, '/admin/api/ingresar-clave', '#clave-github', '#clave-recordar', 'clave'); };
+    $('#ingreso-contrasena').onsubmit = function (e) { entrarCon(e, '/admin/api/ingresar-contrasena', '#contrasena-panel', '#contrasena-recordar', 'contrasena'); };
     $('#archivo-foto').onchange = function (e) { procesarArchivo(e.target.files[0]); };
     window.addEventListener('focus', function () { if (archivoEsperando && !$('#archivo-foto').files.length) setTimeout(function () { if (archivoEsperando && !$('#archivo-foto').files.length) { archivoEsperando(null); archivoEsperando = null; } }, 800); });
     var params = new URLSearchParams(location.search);
