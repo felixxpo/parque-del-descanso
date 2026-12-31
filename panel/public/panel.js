@@ -97,29 +97,18 @@
 
   // ---------- servidor ----------
 
-  // En GitHub Pages no hay servidor: los pedidos los responde estatico.js en el navegador
-  var ESTATICO = window.PANEL_ESTATICO || null;
-  var BASE = ESTATICO ? ESTATICO.base : '/';
-  var urlFoto = function (n) { return ESTATICO ? ESTATICO.urlFoto(n) : '/img/' + encodeURIComponent(n) + '-800.jpg'; };
-
   async function pedir(ruta, opciones) {
     opciones = opciones || {};
-    var r; var datos;
-    if (ESTATICO) {
-      var x = await ESTATICO.pedir(ruta, opciones.body);
-      r = { status: x.status, ok: x.status < 400 }; datos = x.datos;
-    } else {
-      var o = { method: opciones.method || 'GET', credentials: 'same-origin', headers: {} };
-      if (opciones.body !== undefined) {
-        o.method = 'POST';
-        o.headers['Content-Type'] = 'application/json';
-        o.headers['X-Panel'] = '1';
-        o.body = JSON.stringify(opciones.body);
-      }
-      r = await fetch(ruta, o);
-      datos = await r.json().catch(function () { return {}; });
+    var o = { method: opciones.method || 'GET', credentials: 'same-origin', headers: {} };
+    if (opciones.body !== undefined) {
+      o.method = 'POST';
+      o.headers['Content-Type'] = 'application/json';
+      o.headers['X-Panel'] = '1';
+      o.body = JSON.stringify(opciones.body);
     }
-    if (r.status === 401 && ruta !== '/admin/api/estado' && ruta.indexOf('/admin/api/ingresar-') !== 0) {
+    var r = await fetch(ruta, o);
+    var datos = await r.json().catch(function () { return {}; });
+    if (r.status === 401 && ruta !== '/admin/api/estado') {
       guardarLocalYa();
       mostrarIngreso(datos.error || 'Tu sesión venció. Volvé a ingresar: tus cambios sin guardar siguen acá.');
     }
@@ -510,14 +499,14 @@
   // ---------- campos especiales ----------
 
   function campoFoto(ruta, valor) {
-    var img = h('img', { class: 'foto__img', alt: '', src: valor ? urlFoto(valor) : null });
+    var img = h('img', { class: 'foto__img', alt: '', src: valor ? '/img/' + encodeURIComponent(valor) + '-800.jpg' : null });
     var nombre = h('span', { class: 'foto__nombre' }, valor || 'Sin foto');
     var caja = h('div', { class: 'foto' }, img, h('div', { class: 'foto__datos' }, nombre, h('div', { class: 'foto__botones' },
       h('button', { class: 'btn btn--borde btn--chico', type: 'button', onclick: function () { elegirFoto(leer(estado.borrador, ruta)).then(poner); } }, 'Elegir otra'),
       h('button', { class: 'btn btn--borde btn--chico', type: 'button', onclick: function () { subirFoto().then(poner); } }, 'Subir una foto'))));
     function poner(n) {
       if (!n) return;
-      img.src = urlFoto(n);
+      img.src = '/img/' + encodeURIComponent(n) + '-800.jpg';
       nombre.textContent = n;
       cambiar(ruta, n, caja);
     }
@@ -527,7 +516,7 @@
   function elegirFoto(actual) {
     var g = h('div', { class: 'galeria' }, estado.fotos.map(function (f) {
       return h('button', { type: 'submit', value: f, 'aria-pressed': f === actual ? 'true' : 'false' },
-        h('img', { src: urlFoto(f), alt: '', loading: 'lazy' }), h('span', null, f));
+        h('img', { src: '/img/' + encodeURIComponent(f) + '-800.jpg', alt: '', loading: 'lazy' }), h('span', null, f));
     }));
     return preguntar('Elegí una foto', g, [{ t: 'Cancelar' }], true);
   }
@@ -555,7 +544,7 @@
       estado.fotos = r.fotos;
       estado.fotosNuevas.push(r.nombre);
       guardarLocal();
-      avisar(r.aviso || 'Foto subida. Se publica junto con los cambios.');
+      avisar('Foto subida. Se publica junto con los cambios.');
       resolver(r.nombre);
     } catch (e) {
       avisar(e.message || 'No se pudo subir la foto.', true);
@@ -756,7 +745,6 @@
       if (!link) return;
       var href = link.getAttribute('href');
       e.preventDefault();
-      if (BASE !== '/' && href.indexOf(BASE) === 0) href = '/' + href.slice(BASE.length);
       if (href.charAt(0) === '#') { var x = d.getElementById(href.slice(1)); if (x) x.scrollIntoView({ behavior: 'smooth' }); return; }
       if (href.charAt(0) === '/' && href.charAt(1) !== '/' && href.indexOf('/admin') !== 0) { mostrarRuta(href); return; }
       if (/^https?:/i.test(href)) window.open(link.href, '_blank', 'noopener');
@@ -832,33 +820,9 @@
     err.hidden = !mensaje; err.textContent = mensaje || '';
     $('#ingreso-github').hidden = !est.github;
     $('#ingreso-local').hidden = !est.local;
-    $('#ingreso-clave').hidden = !est.clave;
-    $('#ingreso-contrasena').hidden = !est.contrasena;
-    $('#ingreso-nota').textContent = est.contrasena ? 'Si no tenés la contraseña, pedísela a quien administra el sitio.'
-      : est.clave ? 'Tu cuenta de GitHub tiene que tener permiso para editar el repositorio del sitio.'
-        : est.github ? 'Solo pueden ingresar las cuentas de GitHub autorizadas.'
-          : est.local ? 'Modo local: los cambios se guardan en el sitio de esta computadora.'
-            : 'El panel todavía no está configurado. Las instrucciones están en el README del sitio.';
-    if (est.contrasena) $('#contrasena-panel').focus();
-    else if (est.clave) $('#clave-github').focus();
-  }
-
-  // Ingreso en la versión de GitHub Pages: con la contraseña del panel o con una clave de GitHub
-  async function entrarCon(e, ruta, campo, recordar, nombre) {
-    e.preventDefault();
-    var btn = e.target.querySelector('button[type=submit]');
-    btn.disabled = true; btn.textContent = 'Ingresando…';
-    try {
-      var cuerpo = { recordar: $(recordar).checked };
-      cuerpo[nombre] = $(campo).value;
-      await pedir(ruta, { body: cuerpo });
-      $(campo).value = '';
-      location.reload();
-    } catch (err) {
-      btn.disabled = false; btn.textContent = 'Ingresar';
-      var caja = $('#ingreso-error'); caja.hidden = false; caja.textContent = err.message;
-      $(campo).select();
-    }
+    $('#ingreso-nota').textContent = est.github ? 'Solo pueden ingresar las cuentas de GitHub autorizadas.'
+      : est.local ? 'Modo local: los cambios se guardan en el sitio de esta computadora.'
+        : 'El panel todavía no está configurado. Las instrucciones están en el README del sitio.';
   }
 
   async function entrarLocal() {
@@ -872,15 +836,13 @@
     }
     guardarLocalYa();
     await pedir('/admin/api/salir', { body: {} }).catch(function () {});
-    location.href = BASE + 'admin/';
+    location.href = '/admin/';
   }
 
   // ---------- inicio ----------
 
   async function iniciar() {
     $('#ingreso-local').onclick = entrarLocal;
-    $('#ingreso-clave').onsubmit = function (e) { entrarCon(e, '/admin/api/ingresar-clave', '#clave-github', '#clave-recordar', 'clave'); };
-    $('#ingreso-contrasena').onsubmit = function (e) { entrarCon(e, '/admin/api/ingresar-contrasena', '#contrasena-panel', '#contrasena-recordar', 'contrasena'); };
     $('#archivo-foto').onchange = function (e) { procesarArchivo(e.target.files[0]); };
     window.addEventListener('focus', function () { if (archivoEsperando && !$('#archivo-foto').files.length) setTimeout(function () { if (archivoEsperando && !$('#archivo-foto').files.length) { archivoEsperando(null); archivoEsperando = null; } }, 800); });
     var params = new URLSearchParams(location.search);
@@ -889,7 +851,7 @@
 
     var est;
     try { est = await pedir('/admin/api/estado'); } catch (e) { return mostrarIngreso(e.message, {}); }
-    if (!est.usuario) return mostrarIngreso(errorUrl || est.error, est);
+    if (!est.usuario) return mostrarIngreso(errorUrl, est);
     estado.usuario = est.usuario; estado.modo = est.modo;
 
     try {

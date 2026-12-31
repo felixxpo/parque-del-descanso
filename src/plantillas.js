@@ -19,8 +19,7 @@ const wa = (texto) => `https://api.whatsapp.com/send?phone=${sitio.whatsapp}${te
 const mapsBusqueda = (q) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
 const telHref = (tel) => { const d = tel.replace(/[^\d]/g, ''); return 'tel:' + (d.startsWith('0800') ? d : d.replace(/^0/, '+54')); };
 
-// En el panel de GitHub Pages no hay archivos: las medidas llegan ya calculadas (vista-previa.js)
-const medidasCache = Object.assign({}, global.__medidasPDD);
+const medidasCache = {};
 function medidas(archivo) {
   if (medidasCache[archivo]) return medidasCache[archivo];
   const b = fs.readFileSync(path.join(IMG_DIR, archivo));
@@ -433,6 +432,6 @@ function formulario({ tipo, titulo, campos, boton: textoBoton = 'Enviar' }) {
 }
 
 module.exports = {
-  medidas, D, sitio, esc, t, plano, wa, mapsBusqueda, telHref, foto, chip, boton, icono, ficha, precioDesde,
+  D, sitio, esc, t, plano, wa, mapsBusqueda, telHref, foto, chip, boton, icono, ficha, precioDesde,
   layout, cabezaPagina, seccionCabeza, tarjetaCategoria, tarjetaProducto, tarjetaOpcion, cajaPrecio, bandaContacto, parrafos, formulario, logoGoogle,
 };
