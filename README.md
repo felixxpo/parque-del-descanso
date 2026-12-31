@@ -59,7 +59,16 @@ Para que el cliente edite desde internet, el sitio tiene que correr con Node (`n
 
 Cada **Guardar y publicar** es un commit en `main` con el usuario que ingresó (contenido y fotos nuevas juntos), y además se aplica en ese mismo servidor, así que el sitio queda actualizado al instante. El push también actualiza la vista previa de GitHub Pages.
 
-La vista previa de GitHub Pages es solo HTML: ahí el panel no existe.
+### En la vista previa de GitHub Pages (sin servidor)
+
+El panel también está en https://felixxpo.github.io/parque-del-descanso/admin/ y funciona sin hosting:
+
+- Se ingresa con una **clave de acceso de GitHub** (token clásico con el permiso `public_repo`). El link para crearla está en la pantalla de ingreso: <https://github.com/settings/tokens/new?scopes=public_repo&description=Panel%20Parque%20del%20Descanso>. Conviene ponerle vencimiento.
+- Solo pueden guardar las cuentas con permiso de escritura en el repositorio (el dueño y los colaboradores que se agreguen en GitHub).
+- La clave queda en ese navegador: hasta cerrar la pestaña, o en la computadora si se marca «Recordarla en esta computadora». **Salir** la borra.
+- Cada **Guardar y publicar** es un commit en `main` con la cuenta de quien ingresó, y la vista previa se actualiza sola en uno o dos minutos. Cada foto subida es un commit aparte, en el momento.
+- La vista previa del panel y la revisión antes de guardar usan el mismo generador del sitio, empaquetado para el navegador por `vista-previa.js` (`admin/generador.js`, con las medidas de las fotos en `admin/medidas.json`). El código propio de esta versión está en `panel/public/estatico.js`.
+- `src/contenido.json` queda actualizado en el repositorio, pero `public/` no: antes de subir el sitio a un hosting, correr `npm run build`.
 
 ## Publicar
 

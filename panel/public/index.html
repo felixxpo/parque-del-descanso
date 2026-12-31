@@ -25,6 +25,13 @@
       Ingresar con GitHub
     </a>
     <button class="btn btn--oscuro btn--ancho" id="ingreso-local" type="button" hidden>Entrar (modo local)</button>
+    <form class="ingreso__clave" id="ingreso-clave" hidden>
+      <label class="campo__etiqueta" for="clave-github">Clave de acceso de GitHub</label>
+      <input class="entrada" id="clave-github" type="password" autocomplete="off" spellcheck="false" required>
+      <label class="check"><input type="checkbox" id="clave-recordar"> Recordarla en esta computadora</label>
+      <button class="btn btn--oscuro btn--ancho" type="submit">Ingresar</button>
+      <p class="ingreso__ayuda">¿No tenés clave? <a href="https://github.com/settings/tokens/new?scopes=public_repo&amp;description=Panel%20Parque%20del%20Descanso" target="_blank" rel="noopener">Creala en GitHub</a>: dejá marcado «public_repo», elegí cuándo vence, tocá «Generate token» y pegala acá.</p>
+    </form>
     <p class="ingreso__nota" id="ingreso-nota"></p>
   </div>
 </main>

@@ -60,6 +60,11 @@ a { color: inherit; }
 .ingreso__texto { color: var(--tinta-2); margin: 0 0 24px; }
 .ingreso__caja .btn + .btn { margin-top: 10px; }
 .ingreso__nota { color: var(--tinta-3); font-size: 13px; margin: 16px 0 0; }
+.ingreso__clave { text-align: left; display: grid; gap: 12px; }
+.ingreso__clave .campo__etiqueta { margin: 0; }
+.ingreso__clave .check { font-weight: 500; color: var(--tinta-2); }
+.ingreso__ayuda { font-size: 13px; color: var(--tinta-3); margin: 2px 0 0; }
+.ingreso__ayuda a { color: var(--bosque); font-weight: 600; }
 
 .aviso { padding: 12px 14px; border-radius: var(--radio-s); font-size: 14px; text-align: left; margin: 0 0 18px; }
 .aviso--error { background: #f8e9e6; color: var(--error); }
